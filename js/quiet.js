@@ -45,3 +45,21 @@
  document.addEventListener('pjax:complete',decorateMusicEntries);
  decorateMusicEntries();
 })();
+
+(() => {
+ function enhanceMusicCards(){
+  const cards=document.querySelectorAll('#article-container .music-entry:not([data-motion-ready])');
+  if(!cards.length)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const observer=!reduced&&'IntersectionObserver'in window?new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('music-pending');entry.target.classList.add('music-arrived');observer.unobserve(entry.target);}});},{threshold:.08}):null;
+  cards.forEach(card=>{
+   card.dataset.motionReady='true';
+   for(const name of ['music-record','music-light']){const decoration=document.createElement('span');decoration.className=name;decoration.setAttribute('aria-hidden','true');card.appendChild(decoration);}
+   if(observer){card.classList.add('music-pending');observer.observe(card);}
+   if(!reduced&&matchMedia('(hover:hover) and (pointer:fine)').matches){let frame=0;card.addEventListener('pointermove',event=>{if(frame)return;frame=requestAnimationFrame(()=>{const rect=card.getBoundingClientRect();card.style.setProperty('--music-x',(event.clientX-rect.left)+'px');card.style.setProperty('--music-y',(event.clientY-rect.top)+'px');frame=0;});},{passive:true});}
+  });
+ }
+ document.addEventListener('DOMContentLoaded',enhanceMusicCards);
+ document.addEventListener('pjax:complete',enhanceMusicCards);
+ enhanceMusicCards();
+})();
