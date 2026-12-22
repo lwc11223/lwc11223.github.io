@@ -99,3 +99,13 @@ body{background:transparent!important}
 [data-theme=dark] #article-container .music-entry .music-light{background:radial-gradient(270px circle at var(--music-x,80%) var(--music-y,20%),rgba(205,229,185,.13),transparent 70%)}
 @media(max-width:600px){#article-container .music-entry{padding-top:28px;padding-bottom:27px}#article-container .music-entry:before{font-size:22px;top:29px}#article-container .music-entry:after{top:29px}.music-record{transform:scale(.8)}}
 @media(prefers-reduced-motion:reduce){#article-container .music-entry,#article-container .music-entry *{animation:none!important;transition:none!important}#article-container .music-entry.music-pending{opacity:1;transform:none}}
+
+/* Site-wide subtle pointer motion. */
+.quiet-pointer-dot,.quiet-pointer-ring,.quiet-click-ripple{position:fixed;top:0;left:0;pointer-events:none!important;z-index:9998;border-radius:50%;will-change:transform;contain:layout style}
+.quiet-pointer-dot{width:5px;height:5px;background:#769a70;box-shadow:0 0 11px #91b78166;opacity:0;transition:opacity .2s}
+.quiet-pointer-ring{width:27px;height:27px;border:1px solid #84a87580;background:#cce8b411;opacity:0;transition:opacity .25s,width .2s,height .2s,border-color .2s}
+.quiet-pointer-ring.is-link{width:38px;height:38px;border-color:#6f986eb3;background:#b9d7a51a}
+.quiet-click-ripple{width:12px;height:12px;border:1px solid #83a873;animation:quiet-cursor-ripple .7s ease-out forwards}
+@keyframes quiet-cursor-ripple{0%{opacity:.65;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(4.5)}}
+[data-theme=dark] .quiet-pointer-dot{background:#bed5a6}[data-theme=dark] .quiet-pointer-ring{border-color:#bfd6a67a}[data-theme=dark] .quiet-click-ripple{border-color:#c2d9ae}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.quiet-pointer-dot,.quiet-pointer-ring,.quiet-click-ripple{display:none!important}}
