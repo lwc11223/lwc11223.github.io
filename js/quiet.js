@@ -22,3 +22,26 @@
   document.addEventListener('pjax:complete', initQuietTheme);
   initQuietTheme();
 })();
+
+/* Music entry cards: keep the original Markdown easy to edit. */
+(() => {
+ function decorateMusicEntries(){
+  if(!/^\/music(?:\/|$)/.test(location.pathname))return;
+  const root=document.getElementById('article-container');
+  if(!root||root.querySelector('.music-entry'))return;
+  const headings=Array.from(root.children).filter(el=>el.tagName==='H2');
+  headings.forEach((heading,index)=>{
+   const card=document.createElement('section');card.className='music-entry';
+   card.style.setProperty('--music-number','"'+String(index+1).padStart(2,'0')+'"');
+   card.setAttribute('aria-label',heading.textContent);
+   root.insertBefore(card,heading);
+   let node=heading;
+   while(node&&!(node!==heading&&node.nodeType===1&&node.tagName==='H2')){
+    const next=node.nextSibling;card.appendChild(node);node=next;
+   }
+  });
+ }
+ document.addEventListener('DOMContentLoaded',decorateMusicEntries);
+ document.addEventListener('pjax:complete',decorateMusicEntries);
+ decorateMusicEntries();
+})();
