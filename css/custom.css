@@ -111,3 +111,15 @@ body{background:transparent!important}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.quiet-pointer-dot,.quiet-pointer-ring,.quiet-click-ripple{display:none!important}}
 
 .side-card-heading{display:flex;align-items:center;gap:10px;margin-bottom:18px;color:var(--q-green)}.side-card-heading h3{font:500 17px var(--q-serif);margin:0;color:var(--q-text)}.side-card-heading i{font-size:13px}.side-reading-item{display:flex;flex-direction:column;gap:5px;padding:12px 0;border-bottom:1px solid var(--q-border);transition:padding-left .2s}.side-reading-item:last-child{border-bottom:0}.side-reading-item:hover{padding-left:5px}.side-reading-item span{font-size:12px;line-height:1.7}.side-reading-item small{font-size:10px;color:var(--q-muted)}.side-visitor-row{display:flex;justify-content:space-between;gap:12px;margin:15px 0;font-size:11px;color:var(--q-muted)}.side-visitor-row strong{font:500 15px Georgia,'Microsoft YaHei',sans-serif;color:var(--q-green)}.side-stat-note,.side-empty{font-size:10px;color:var(--q-muted);margin:18px 0 0}
+
+/* Enhanced custom cursor, activated only after successful JS setup. */
+.quiet-pointer-dot{width:6px;height:6px;background:#efffd8;border:1px solid #75a37b;box-shadow:0 0 8px #d5f5aa,0 0 18px #7faf9f88;z-index:10002;transition:opacity .2s}
+.quiet-pointer-ring{width:31px;height:31px;border:1px solid #77bda1b0;background:radial-gradient(circle,transparent 40%,#b9edd41c);box-shadow:0 0 13px #84b99f33,inset 0 0 8px #d9f2b322;z-index:10001;transition:opacity .2s,width .2s,height .2s,border-color .2s}
+.quiet-pointer-ring:after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px dashed #9fbe8866;animation:quiet-cursor-orbit 7s linear infinite}
+.quiet-pointer-ring.is-link{width:45px;height:45px;border-color:#c89c76;background:#e6bc9014;box-shadow:0 0 22px #d5ab6f33}
+.quiet-pointer-trail{position:fixed;top:0;left:0;pointer-events:none!important;border-radius:50%;background:radial-gradient(circle,#b3dca5,#76b6ad88,transparent);filter:opacity(var(--trail-opacity));opacity:0;z-index:10000;will-change:transform}
+.quiet-cursor-spark{position:fixed;width:4px;height:4px;border-radius:50%;background:#adc989;box-shadow:0 0 7px #cee9af;pointer-events:none!important;z-index:10003;animation:quiet-spark-burst .65s ease-out forwards}
+@keyframes quiet-cursor-orbit{to{rotate:360deg}}
+@keyframes quiet-spark-burst{from{opacity:.85;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(.15)}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){html.quiet-custom-cursor,html.quiet-custom-cursor *{cursor:none!important}}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.quiet-pointer-trail,.quiet-cursor-spark{display:none!important}}

@@ -64,28 +64,25 @@
  enhanceMusicCards();
 })();
 
-/* Global pointer decoration; native cursor and controls remain intact. */
+/* Global pointer decoration; enhanced desktop cursor. */
 (() => {
  if(window.__quietPointerMotion)return;window.__quietPointerMotion=true;
- const eligible=matchMedia('(hover:hover) and (pointer:fine)');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let cleanup=()=>{};
- function setup(){
-  cleanup();if(!eligible.matches||reduced.matches||!document.body)return;
-  const dot=document.createElement('div'),ring=document.createElement('div');
-  dot.className='quiet-pointer-dot';ring.className='quiet-pointer-ring';
-  for(const el of [dot,ring]){el.setAttribute('aria-hidden','true');document.body.appendChild(el);}
-  let x=0,y=0,rx=0,ry=0,frame=0,seen=false;const ripples=new Set(),timers=new Set();
-  function draw(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;ring.style.transform='translate('+(rx-ring.offsetWidth/2)+'px,'+(ry-ring.offsetHeight/2)+'px)';if(Math.abs(x-rx)+Math.abs(y-ry)>.2)frame=requestAnimationFrame(draw);else frame=0;}
-  function move(event){if(event.pointerType&&event.pointerType!=='mouse')return;x=event.clientX;y=event.clientY;if(!seen){rx=x;ry=y;seen=true;}dot.style.transform='translate('+(x-2.5)+'px,'+(y-2.5)+'px)';dot.style.opacity='1';ring.style.opacity='1';ring.classList.toggle('is-link',!!event.target.closest('a,button,[role="button"],input,textarea,select'));if(!frame)frame=requestAnimationFrame(draw);}
-  function hide(){dot.style.opacity='0';ring.style.opacity='0';seen=false;if(frame){cancelAnimationFrame(frame);frame=0;}}
-  function click(event){if(event.button!==0||event.pointerType&&event.pointerType!=='mouse'||ripples.size>=5)return;const el=document.createElement('div');el.className='quiet-click-ripple';el.setAttribute('aria-hidden','true');el.style.left=event.clientX+'px';el.style.top=event.clientY+'px';document.body.appendChild(el);ripples.add(el);const timer=setTimeout(()=>{el.remove();ripples.delete(el);timers.delete(timer);},750);timers.add(timer);}
-  function visibility(){if(document.hidden)hide();}
-  document.addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerdown',click,{passive:true});document.documentElement.addEventListener('pointerleave',hide);document.addEventListener('visibilitychange',visibility);window.addEventListener('blur',hide);
-  cleanup=()=>{if(frame)cancelAnimationFrame(frame);document.removeEventListener('pointermove',move);document.removeEventListener('pointerdown',click);document.documentElement.removeEventListener('pointerleave',hide);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',hide);timers.forEach(clearTimeout);ripples.forEach(el=>el.remove());dot.remove();ring.remove();};
+ const eligible=matchMedia('(hover:hover) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let cleanup=()=>{};
+ function setup(){cleanup();if(!eligible.matches||reduced.matches||!document.body)return;
+ const nodes=[],timers=new Set(),particles=new Set();
+ function make(cls){const el=document.createElement('div');el.className=cls;el.setAttribute('aria-hidden','true');document.body.appendChild(el);nodes.push(el);return el;}
+ const dot=make('quiet-pointer-dot'),ring=make('quiet-pointer-ring'),trails=Array.from({length:7},(_,i)=>{const el=make('quiet-pointer-trail');el.style.setProperty('--trail-opacity',String(.38-i*.045));el.style.width=el.style.height=(7-i*.65)+'px';return{x:0,y:0,el};});
+ let x=0,y=0,rx=0,ry=0,frame=0,seen=false,active=null;
+ function position(el,a,b){el.style.transform='translate('+a+'px,'+b+'px) translate(-50%,-50%)';}
+ function draw(){let tx=x,ty=y;if(active&&active.isConnected){const r=active.getBoundingClientRect();tx=x+(r.left+r.width/2-x)*.16;ty=y+(r.top+r.height/2-y)*.16;}rx+=(tx-rx)*.2;ry+=(ty-ry)*.2;position(ring,rx,ry);let px=x,py=y,delta=Math.abs(tx-rx)+Math.abs(ty-ry);trails.forEach(p=>{p.x+=(px-p.x)*.28;p.y+=(py-p.y)*.28;position(p.el,p.x,p.y);delta+=Math.abs(px-p.x)+Math.abs(py-p.y);px=p.x;py=p.y;});frame=delta>.25?requestAnimationFrame(draw):0;}
+ function move(e){if(e.pointerType&&e.pointerType!=='mouse')return;x=e.clientX;y=e.clientY;if(!seen){rx=x;ry=y;trails.forEach(p=>{p.x=x;p.y=y;});seen=true;}position(dot,x,y);nodes.forEach(el=>el.style.opacity='1');active=e.target.closest('a,button,[role="button"],input,textarea,select');ring.classList.toggle('is-link',!!active);if(!frame)frame=requestAnimationFrame(draw);}
+ function hide(){nodes.forEach(el=>el.style.opacity='0');seen=false;if(frame)cancelAnimationFrame(frame);frame=0;}
+ function click(e){if(e.button!==0||e.pointerType&&e.pointerType!=='mouse'||particles.size>40)return;for(let i=0;i<8;i++){const el=document.createElement('i');el.className='quiet-cursor-spark';el.setAttribute('aria-hidden','true');el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';const angle=Math.PI*2*i/8;el.style.setProperty('--spark-x',Math.cos(angle)*44+'px');el.style.setProperty('--spark-y',Math.sin(angle)*44+'px');document.body.appendChild(el);particles.add(el);const timer=setTimeout(()=>{el.remove();particles.delete(el);timers.delete(timer);},700);timers.add(timer);}}
+ function visibility(){if(document.hidden)hide();}
+ document.addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerdown',click,{passive:true});document.documentElement.addEventListener('pointerleave',hide);document.addEventListener('visibilitychange',visibility);window.addEventListener('blur',hide);document.documentElement.classList.add('quiet-custom-cursor');
+ cleanup=()=>{document.documentElement.classList.remove('quiet-custom-cursor');if(frame)cancelAnimationFrame(frame);document.removeEventListener('pointermove',move);document.removeEventListener('pointerdown',click);document.documentElement.removeEventListener('pointerleave',hide);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',hide);timers.forEach(clearTimeout);particles.forEach(el=>el.remove());nodes.forEach(el=>el.remove());};
  }
- eligible.addEventListener('change',setup);reduced.addEventListener('change',setup);
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+ eligible.addEventListener('change',setup);reduced.addEventListener('change',setup);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
 
 (() => {
