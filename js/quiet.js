@@ -87,3 +87,13 @@
  eligible.addEventListener('change',setup);reduced.addEventListener('change',setup);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
+
+(() => {
+ function loadVisitorStats(){
+  const ids=['busuanzi_value_site_uv','busuanzi_value_site_pv'];const counters=ids.map(id=>document.getElementById(id));if(!counters.every(Boolean))return;
+  if(['localhost','127.0.0.1','::1'].includes(location.hostname)){counters.forEach(el=>el.textContent='发布后显示');return;}
+  if(!document.getElementById('quiet-visitor-service')){const script=document.createElement('script');script.id='quiet-visitor-service';script.async=true;script.src='https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';script.onerror=()=>counters.forEach(el=>el.textContent='暂不可用');document.head.appendChild(script);}
+  setTimeout(()=>counters.forEach(el=>{if(el.textContent==='加载中')el.textContent='暂不可用';}),10000);
+ }
+ document.addEventListener('DOMContentLoaded',loadVisitorStats);document.addEventListener('pjax:complete',loadVisitorStats);loadVisitorStats();
+})();
